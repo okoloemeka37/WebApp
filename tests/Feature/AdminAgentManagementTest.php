@@ -3,6 +3,7 @@
 use App\Models\AgentModel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 
@@ -37,7 +38,7 @@ test('web users can sign in and out', function () {
 
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('Admin sign in');
+        ->assertSee('Welcome back');
 
     $this->post(route('login.store'), [
         'email' => 'admin@example.com',
@@ -63,13 +64,27 @@ test('admin page displays agent accounts and search results', function () {
         ->assertOk()
         ->assertSee('Ada Lovelace')
         ->assertSee('ada@example.com')
-        ->assertSee('Agent accounts (1)');
+        ->assertSee('1 account in your workspace');
 });
 
 test('admin page validates the search query', function () {
     $this->get(route('agents.index', ['q' => ['unexpected']]))
         ->assertRedirect()
         ->assertSessionHasErrors('q');
+});
+
+test('admin page handles an agent without a creation timestamp', function () {
+    $agent = AgentModel::create([
+        'name' => 'Legacy Agent',
+        'email' => 'legacy@example.com',
+        'password' => 'password123',
+    ]);
+    DB::table('agents')->where('id', $agent->id)->update(['created_at' => null]);
+
+    $this->get(route('agents.index'))
+        ->assertOk()
+        ->assertSee('Legacy Agent')
+        ->assertSee('N/A');
 });
 
 test('admin can create an agent with a hashed password', function () {

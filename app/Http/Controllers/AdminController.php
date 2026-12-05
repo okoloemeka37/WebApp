@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreAdminRequest;
-use App\Http\Requests\UpdateAdminRequest;
+use App\Http\Requests\AgentRequest;
 use App\Models\AgentModel;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -29,6 +27,7 @@ class AdminController extends Controller
         return view('Dashboard.Admin', [
             'agents' => $agents,
             'total' => AgentModel::count(),
+            // Replace these placeholders when WhatsApp statistics are connected.
             'stats' => [
                 'groups' => 108,
                 'pending' => 14,
@@ -38,23 +37,20 @@ class AdminController extends Controller
         ]);
     }
 
-    public function store(StoreAdminRequest $request)
+    public function store(AgentRequest $request)
     {
         $data = $request->validated();
-        $data['password'] = Hash::make($data['password']);
 
         AgentModel::create($data);
 
         return redirect()->route('agents.index')->with('status', 'Agent created');
     }
 
-    public function update(UpdateAdminRequest $request, AgentModel $agent)
+    public function update(AgentRequest $request, AgentModel $agent)
     {
         $data = $request->validated();
 
-        if (filled($data['password'] ?? null)) {
-            $data['password'] = Hash::make($data['password']);
-        } else {
+        if (blank($data['password'] ?? null)) {
             unset($data['password']);
         }
 
