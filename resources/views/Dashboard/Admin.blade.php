@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Desk · Agent Accounts</title>
+<title>Leadway Health · Agent Accounts</title>
 @vite('resources/css/app.css')
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
 <div class="min-h-screen">
     <header class="border-b border-slate-200 bg-white">
         <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6 lg:px-8">
-            <div class="grid size-11 shrink-0 place-items-center rounded-2xl bg-orange-500 text-sm font-bold text-white shadow-sm">AD</div>
+            <div class="grid size-11 shrink-0 place-items-center rounded-2xl bg-orange-500 text-sm font-bold text-white shadow-sm">LH</div>
             <div>
-                <h1 class="text-lg font-bold tracking-tight">Agent Desk</h1>
+                <h1 class="text-lg font-bold tracking-tight">Leadway Health</h1>
                 <p class="text-sm text-slate-500">Account administration</p>
             </div>
             <div class="ml-auto hidden text-right sm:block">

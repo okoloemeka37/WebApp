@@ -53,6 +53,19 @@ test('web users can sign in and out', function () {
     $this->assertGuest('web');
 });
 
+test('admin and agent login pages use their role-specific illustrations', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('leadway-admin.svg');
+
+    $this->get(route('GetAgentLogin'))
+        ->assertOk()
+        ->assertSee('leadway-support.svg');
+
+    $this->assertFileExists(public_path('leadway-admin.svg'));
+    $this->assertFileExists(public_path('leadway-support.svg'));
+});
+
 test('admin page displays agent accounts and search results', function () {
     AgentModel::create([
         'name' => 'Ada Lovelace',

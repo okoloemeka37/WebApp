@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in · Agent Desk</title>
+    <title>Sign in · Leadway Health</title>
     @vite('resources/css/app.css')
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
@@ -13,17 +13,18 @@
             <div class="absolute -bottom-36 -left-24 size-96 rounded-full bg-red-600/20 blur-3xl"></div>
             <div class="relative">
                 <div class="flex items-center gap-3">
-                    <div class="grid size-11 place-items-center rounded-2xl bg-orange-500 text-sm font-bold shadow-lg">AD</div>
+                    <div class="grid size-11 place-items-center rounded-2xl bg-orange-500 text-sm font-bold shadow-lg">LH</div>
                     <div>
-                        <p class="font-bold tracking-tight">Agent Desk</p>
+                        <p class="font-bold tracking-tight">Leadway Health</p>
                         <p class="text-xs text-slate-400">Team administration</p>
                     </div>
                 </div>
             </div>
-            <div class="relative max-w-lg py-16">
+            <div class="relative max-w-lg py-8">
                 <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-orange-300">Support operations</p>
                 <h1 class="text-4xl font-bold leading-tight tracking-tight xl:text-5xl">Everything your team needs, in one place.</h1>
                 <p class="mt-5 max-w-md text-base leading-7 text-slate-300">Manage agent accounts and keep your customer support team connected.</p>
+                <img src="{{ asset('leadway-admin.svg') }}" alt="Animated administrator working on a laptop in an orange chair" class="relative z-10 mx-auto mt-4 w-full max-w-[250px] rounded-3xl border-4 border-orange-400 bg-white p-1 shadow-2xl">
             </div>
             <div class="relative flex items-center gap-2 text-sm text-slate-400">
                 <span class="size-2 rounded-full bg-emerald-400"></span>
@@ -34,12 +35,13 @@
         <section class="flex items-center justify-center px-4 py-10 sm:px-8">
             <div class="w-full max-w-md">
                 <div class="mb-8 flex items-center gap-3 lg:hidden">
-                    <div class="grid size-11 place-items-center rounded-2xl bg-orange-500 text-sm font-bold text-white shadow-sm">AD</div>
+                    <div class="grid size-11 place-items-center rounded-2xl bg-orange-500 text-sm font-bold text-white shadow-sm">LH</div>
                     <div>
-                        <p class="font-bold tracking-tight">Agent Desk</p>
+                        <p class="font-bold tracking-tight">Leadway Health</p>
                         <p class="text-xs text-slate-500">Team administration</p>
                     </div>
                 </div>
+                <img src="{{ asset('leadway-admin.svg') }}" alt="" class="mx-auto mb-5 w-48 rounded-2xl border-4 border-orange-400 bg-white p-1 shadow-xl lg:hidden">
 
                 <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
                     <div class="mb-7">
@@ -69,7 +71,7 @@
                             Remember me
                         </label>
                         <button type="submit" class="w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">
-                            Sign in to Agent Desk
+                            Sign in to Leadway Health
                         </button>
                     </form>
                 </div>
