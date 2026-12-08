@@ -1,105 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 580" fill="none" role="img" aria-labelledby="title description">
-  <title id="title">Leadway Health administrator at work</title>
-  <desc id="description">An animated administrator works on a laptop while seated in an orange chair.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">Leadway Health support team</title>
+  <desc id="description">An animated team of support agents working together at their computers.</desc>
   <defs>
-    <linearGradient id="chair" x1="227" y1="291" x2="412" y2="508" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#fb923c"/>
-      <stop offset="1" stop-color="#ea580c"/>
-    </linearGradient>
-    <linearGradient id="laptop" x1="119" y1="313" x2="306" y2="451" gradientUnits="userSpaceOnUse">
+    <linearGradient id="laptop-screen" x1="80" y1="272" x2="202" y2="353" gradientUnits="userSpaceOnUse">
       <stop stop-color="#fff"/>
       <stop offset="1" stop-color="#e2e8f0"/>
     </linearGradient>
-    <filter id="shadow" x="48" y="214" width="424" height="318" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="9"/>
-      <feOffset dy="7"/>
-      <feComponentTransfer><feFuncA type="linear" slope=".2"/></feComponentTransfer>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
     <style>
-      .person{animation:breathe 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
-      .head{animation:head-tilt 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
-      .eyes{animation:blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
-      .typing{animation:type .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
-      .lamp-glow{animation:glow 2.5s ease-in-out infinite}
-      .leaves{animation:sway 3.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom center}
+      .left-person,.center-person,.right-person{animation:breathe 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+      .center-person{animation-delay:-1s}
+      .right-person{animation-delay:-2s}
+      .left-head,.center-head,.right-head{animation:tilt 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
+      .left-eyes,.center-eyes,.right-eyes{animation:blink 4.7s infinite;transform-box:fill-box;transform-origin:center}
+      .left-typing,.right-typing{animation:type .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+      .wave{animation:wave 1.8s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:bottom center}
+      .message{animation:float 3s ease-in-out infinite}
+      .status{animation:pulse 1.8s ease-in-out infinite}
       @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-      @keyframes head-tilt{0%,84%,100%{transform:rotate(0)}89%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
+      @keyframes tilt{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
       @keyframes blink{0%,91%,95%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}
       @keyframes type{from{transform:translateY(0)}to{transform:translateY(2px)}}
-      @keyframes glow{0%,100%{opacity:.35}50%{opacity:.75}}
-      @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-      @media(prefers-reduced-motion:reduce){.person,.head,.eyes,.typing,.lamp-glow,.leaves{animation:none}}
+      @keyframes wave{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+      @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+      @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+      @media(prefers-reduced-motion:reduce){.left-person,.center-person,.right-person,.left-head,.center-head,.right-head,.left-eyes,.center-eyes,.right-eyes,.left-typing,.right-typing,.wave,.message,.status{animation:none}}
     </style>
   </defs>
 
-  <circle cx="269" cy="320" r="205" fill="#f97316" fill-opacity=".08"/>
-  <path d="M40 523h440" stroke="#64748b" stroke-linecap="round" stroke-width="8"/>
+  <circle cx="320" cy="228" r="190" fill="#fff" fill-opacity=".06"/>
+  <circle cx="320" cy="228" r="145" fill="#fecaca" fill-opacity=".1"/>
+  <path d="M37 376h566" stroke="#fff" stroke-opacity=".28" stroke-linecap="round" stroke-width="4"/>
 
-  <g stroke="#172033" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
-    <path d="M107 20v91"/>
-    <path d="M65 132c8-26 20-39 42-39s34 13 42 39H65Z" fill="#fff"/>
-    <path d="M65 132h84"/>
-    <circle class="lamp-glow" cx="107" cy="147" r="13" fill="#fb923c" stroke="none"/>
-    <path class="lamp-glow" d="M107 168v14m-25-24-8 7m58-7 8 7" stroke="#fb923c" stroke-width="4"/>
-
-    <path d="M329 94h165v10H329z" fill="#fff"/>
-    <path d="M351 93V46a8 8 0 0 1 8-8h14a8 8 0 0 1 8 8v47" fill="#f8fafc"/>
-    <path d="M382 93V32a8 8 0 0 1 8-8h14a8 8 0 0 1 8 8v61" fill="#fff"/>
-    <path d="M412 93V48a8 8 0 0 1 8-8h14a8 8 0 0 1 8 8v45" fill="#fb923c"/>
-    <g class="leaves" stroke="none">
-      <path d="M460 87c-20-10-25-24-23-40 16 4 25 16 23 40Zm4-10c2-20 13-31 31-34 0 18-11 31-31 34Z" fill="#34d399"/>
-      <path d="M462 85c-14-19-12-34-4-48 12 10 16 25 4 48Z" fill="#6ee7b7"/>
-    </g>
-    <path d="M453 86h34l-4 30h-26l-4-30Z" fill="#f97316"/>
-    <path d="M451 86h38" stroke="#172033"/>
+  <g class="message">
+    <rect x="231" y="35" width="177" height="70" rx="18" fill="#fff"/>
+    <circle cx="258" cy="61" r="11" fill="#fee2e2"/>
+    <path d="M254 61h8m-4-4v8" stroke="#b91c1c" stroke-linecap="round" stroke-width="2"/>
+    <rect x="279" y="55" width="91" height="7" rx="3.5" fill="#334155"/>
+    <rect x="250" y="82" width="135" height="6" rx="3" fill="#cbd5e1"/>
+    <circle class="status" cx="389" cy="53" r="5" fill="#ef4444"/>
   </g>
 
-  <g filter="url(#shadow)">
-    <path d="M210 304c40-48 119-51 170-18 50 32 79 87 69 143-10 55-69 89-154 89-73 0-141-23-157-73-14-45 19-108 72-141Z" fill="url(#chair)" stroke="#172033" stroke-linejoin="round" stroke-width="7"/>
-    <path d="M258 426c61 9 115-8 151-41" stroke="#fdba74" stroke-linecap="round" stroke-width="5"/>
+  <g class="left-person">
+    <path d="M93 242c13-28 37-41 67-41s53 13 67 41l12 94H81l12-94Z" fill="#ef4444" stroke="#172033" stroke-linejoin="round" stroke-width="6"/>
+    <path d="M110 245c-13 22-23 42-31 63m133-63c11 19 19 37 25 54" stroke="#f2bc96" stroke-linecap="round" stroke-width="14"/>
+    <g class="left-head">
+      <path d="M119 151c0-34 18-54 44-54s44 20 44 54v22c0 27-18 46-44 46s-44-19-44-46v-22Z" fill="#f2bc96" stroke="#172033" stroke-width="5"/>
+      <path d="M114 151c-5-42 14-66 50-66 34 0 52 23 48 62-8-1-16-7-22-15-14 12-38 17-70 15l-6 10Z" fill="#172033"/>
+      <circle cx="120" cy="118" r="12" fill="#172033"/>
+      <circle cx="140" cy="97" r="13" fill="#172033"/>
+      <circle cx="163" cy="92" r="14" fill="#172033"/>
+      <circle cx="187" cy="101" r="13" fill="#172033"/>
+      <circle cx="204" cy="122" r="11" fill="#172033"/>
+      <rect x="128" y="150" width="27" height="20" rx="8" stroke="#172033" stroke-width="3"/>
+      <rect x="164" y="150" width="27" height="20" rx="8" stroke="#172033" stroke-width="3"/>
+      <path d="M155 158h9" stroke="#172033" stroke-width="3"/>
+      <g class="left-eyes" fill="#172033">
+        <ellipse cx="141" cy="160" rx="2.5" ry="3"/>
+        <ellipse cx="178" cy="160" rx="2.5" ry="3"/>
+      </g>
+      <path d="M158 164v11l-5 3m-8 9c7 6 16 6 23 0" stroke="#a85545" stroke-linecap="round" stroke-width="2.5"/>
+    </g>
   </g>
 
-  <g class="person">
-    <path d="M218 306c-24 34-48 54-91 70l25 55c57-11 97-38 126-75" fill="#172033" stroke="#172033" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
-    <path d="M140 421c-17 4-28 15-32 31l-9 24c-3 9 3 17 13 17h42l20-45-34-27Z" fill="#f97316" stroke="#172033" stroke-linejoin="round" stroke-width="7"/>
-    <path d="M223 317c21 22 38 47 73 60 41 16 84 21 113 43l-35 45c-53-5-117-13-157-37-34-21-51-53-64-80" fill="#172033" stroke="#172033" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
-    <path d="M349 460c13-9 29-10 45-4l26 11c9 4 10 15 1 21l-36 19-48-20 12-27Z" fill="#f97316" stroke="#172033" stroke-linejoin="round" stroke-width="7"/>
-
-    <path d="M211 223c0-47 25-74 62-74s62 27 62 74v32c0 38-25 64-62 64s-62-26-62-64v-32Z" fill="#f2bc96" stroke="#172033" stroke-linejoin="round" stroke-width="7"/>
-    <path d="M205 234c-12 0-19 8-17 20 2 11 11 17 23 14m129-34c12 0 19 8 17 20-2 11-11 17-23 14" fill="#f2bc96" stroke="#172033" stroke-linecap="round" stroke-width="6"/>
-    <path d="M201 218c-8-56 20-91 68-91 47 0 75 31 68 88-10-1-21-8-30-20-19 16-52 24-99 21l-7 15Z" fill="#172033" stroke="#172033" stroke-linejoin="round" stroke-width="7"/>
-    <circle cx="216" cy="159" r="18" fill="#172033" stroke="none"/>
-    <circle cx="239" cy="142" r="19" fill="#172033" stroke="none"/>
-    <circle cx="267" cy="137" r="20" fill="#172033" stroke="none"/>
-    <circle cx="295" cy="143" r="19" fill="#172033" stroke="none"/>
-    <circle cx="318" cy="161" r="17" fill="#172033" stroke="none"/>
-    <rect x="223" y="205" width="37" height="27" rx="10" stroke="#172033" stroke-width="4"/>
-    <rect x="271" y="205" width="37" height="27" rx="10" stroke="#172033" stroke-width="4"/>
-    <path d="M260 216h11" stroke="#172033" stroke-width="4"/>
-    <g class="eyes" fill="#172033" stroke="none">
-      <ellipse cx="242" cy="218" rx="3" ry="4"/>
-      <ellipse cx="289" cy="218" rx="3" ry="4"/>
+  <g class="center-person">
+    <path d="M280 222c8-26 27-39 49-39s41 13 49 39l15 132H266l14-132Z" fill="#fff" stroke="#172033" stroke-linejoin="round" stroke-width="6"/>
+    <path d="M300 226c-17 11-27 21-40 36l-25-15c12-34 35-58 67-65m54 44c14-12 25-27 33-46" stroke="#f2bc96" stroke-linecap="round" stroke-width="17"/>
+    <g class="wave">
+      <path d="M379 184c9-22 13-38 13-56" stroke="#f2bc96" stroke-linecap="round" stroke-width="17"/>
+      <path d="M392 127v-18m-12 18-7-14m20 13 4-17" stroke="#f2bc96" stroke-linecap="round" stroke-width="8"/>
     </g>
-    <path d="M265 222v15l-7 4m-12 12c9 8 21 8 30 0" stroke="#a85545" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+    <g class="center-head">
+      <path d="M293 134c0-35 18-55 43-55s43 20 43 55v20c0 27-18 46-43 46s-43-19-43-46v-20Z" fill="#d99770" stroke="#172033" stroke-width="5"/>
+      <path d="M288 135c-4-42 15-65 49-65 34 0 51 24 46 62-8-2-15-7-21-15-13 12-37 18-68 16l-6 10Z" fill="#172033"/>
+      <path d="M304 98c8-17 24-23 39-16m-56 34c-8 0-13 6-12 14" stroke="#172033" stroke-linecap="round" stroke-width="11"/>
+      <rect x="300" y="134" width="26" height="20" rx="8" stroke="#172033" stroke-width="3"/>
+      <rect x="337" y="134" width="26" height="20" rx="8" stroke="#172033" stroke-width="3"/>
+      <path d="M326 142h11" stroke="#172033" stroke-width="3"/>
+      <g class="center-eyes" fill="#172033">
+        <ellipse cx="313" cy="144" rx="2.5" ry="3"/>
+        <ellipse cx="350" cy="144" rx="2.5" ry="3"/>
+      </g>
+      <path d="M330 148v11l-5 3m-8 8c7 6 16 6 23 0" stroke="#a85545" stroke-linecap="round" stroke-width="2.5"/>
+    </g>
+  </g>
 
-    <path d="M225 286c13-12 31-18 48-18s35 6 48 18l26 79H198l27-79Z" fill="#fff" stroke="#172033" stroke-linejoin="round" stroke-width="7"/>
-    <path d="M230 294c-12 14-24 29-38 43m117-43c11 12 22 27 34 41" stroke="#f2bc96" stroke-linecap="round" stroke-width="15"/>
+  <g class="right-person">
+    <path d="M420 245c12-27 34-40 63-40s51 13 63 40l13 91H407l13-91Z" fill="#fb7185" stroke="#172033" stroke-linejoin="round" stroke-width="6"/>
+    <path d="M435 247c-10 18-18 34-22 51m109-51c8 17 14 33 18 49" stroke="#d99770" stroke-linecap="round" stroke-width="14"/>
+    <g class="right-head">
+      <path d="M446 157c0-33 17-52 40-52s40 19 40 52v19c0 26-17 44-40 44s-40-18-40-44v-19Z" fill="#d99770" stroke="#172033" stroke-width="5"/>
+      <path d="M441 158c-5-39 14-61 47-61s47 23 43 59c-8-1-15-6-21-14-13 11-36 17-64 15l-5 9Z" fill="#172033"/>
+      <circle cx="446" cy="123" r="12" fill="#172033"/>
+      <circle cx="466" cy="102" r="12" fill="#172033"/>
+      <circle cx="490" cy="101" r="13" fill="#172033"/>
+      <circle cx="513" cy="111" r="12" fill="#172033"/>
+      <circle cx="528" cy="130" r="10" fill="#172033"/>
+      <g class="right-eyes" fill="#172033">
+        <ellipse cx="473" cy="165" rx="2.5" ry="3"/>
+        <ellipse cx="508" cy="165" rx="2.5" ry="3"/>
+      </g>
+      <path d="M490 168v11l-5 3m-8 8c7 6 16 6 23 0" stroke="#a85545" stroke-linecap="round" stroke-width="2.5"/>
+    </g>
   </g>
 
   <g>
-    <path d="m133 315 184 1 20 130H153l-20-131Z" fill="url(#laptop)" stroke="#172033" stroke-linejoin="round" stroke-width="7"/>
-    <path d="m153 446 184 0 20 14H141l12-14Z" fill="#94a3b8" stroke="#172033" stroke-linejoin="round" stroke-width="6"/>
-    <circle cx="226" cy="326" r="7" fill="#f97316"/>
-    <rect x="166" y="346" width="116" height="11" rx="5.5" fill="#cbd5e1"/>
-    <rect x="166" y="367" width="143" height="45" rx="8" fill="#fff"/>
-    <circle cx="184" cy="389" r="8" fill="#fb923c"/>
-    <rect x="201" y="384" width="91" height="7" rx="3.5" fill="#64748b"/>
-    <rect x="201" y="397" width="68" height="6" rx="3" fill="#cbd5e1"/>
+    <path d="m67 267 138 1 11 91H78l-11-92Z" fill="#e2e8f0" stroke="#172033" stroke-linejoin="round" stroke-width="6"/>
+    <path d="m78 359 138 0 15 11H69l9-11Z" fill="#94a3b8" stroke="#172033" stroke-linejoin="round" stroke-width="5"/>
+    <circle cx="136" cy="279" r="5" fill="#b91c1c"/>
+    <rect x="86" y="293" width="94" height="8" rx="4" fill="#94a3b8"/>
+    <rect x="86" y="309" width="109" height="32" rx="6" fill="#fff"/>
+    <circle cx="100" cy="325" r="6" fill="#ef4444"/>
+    <rect x="113" y="321" width="67" height="6" rx="3" fill="#fda4af"/>
+
+    <path d="m433 276 116 1 9 77H442l-9-78Z" fill="#fff" stroke="#172033" stroke-linejoin="round" stroke-width="6"/>
+    <path d="m442 354 116 0 12 10H434l8-10Z" fill="#94a3b8" stroke="#172033" stroke-linejoin="round" stroke-width="5"/>
+    <circle cx="491" cy="287" r="5" fill="#ef4444"/>
+    <rect x="451" y="301" width="77" height="7" rx="3.5" fill="#cbd5e1"/>
+    <rect x="451" y="316" width="86" height="24" rx="6" fill="#fee2e2"/>
+    <rect x="462" y="325" width="55" height="6" rx="3" fill="#b91c1c"/>
   </g>
 
-  <g class="typing" stroke="#f2bc96" stroke-linecap="round" stroke-width="8">
-    <path d="M210 430c13-8 25-9 37-3l11 6"/>
-    <path d="M258 431c12-8 23-8 35-2l9 5"/>
+  <g class="left-typing" stroke="#f2bc96" stroke-linecap="round" stroke-width="7">
+    <path d="M160 352h23m-11-4 8 4-8 4"/>
+  </g>
+  <g class="right-typing" stroke="#d99770" stroke-linecap="round" stroke-width="7">
+    <path d="M479 349h22m-10-4 8 4-8 4"/>
+  </g>
+
+  <g class="message">
+    <rect x="36" y="164" width="57" height="40" rx="14" fill="#fff"/>
+    <circle cx="54" cy="184" r="4" fill="#b91c1c"/>
+    <circle cx="66" cy="184" r="4" fill="#ef4444"/>
+    <circle cx="78" cy="184" r="4" fill="#ef4444"/>
   </g>
 </svg>
