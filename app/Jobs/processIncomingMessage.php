@@ -56,6 +56,9 @@ class processIncomingMessage implements ShouldQueue
             case "videoMessage":
                     $this->handleVideoMessage($this->payload);
                     break;
+             case "documentMessage":
+                    $this->handledocumentMessage($this->payload);
+                    break;
             default:
                 # code...
                 break;
@@ -276,7 +279,7 @@ if (!empty($thumbnailArray)) {
 }
 
                   $med= MediaDetails::create([
-                    'base64'=>$data['message']['base64']??'',
+                    'base64'=>'',//$data['message']['base64']??,
                    'width'=>$data['message']['imageMessage']['width']??'',
                    'height'=>$data['message']['imageMessage']['height']??'',
                    'fileLength'=>$data['message']['imageMessage']['fileLength']['low']??'',
@@ -319,7 +322,7 @@ if (!empty($thumbnailArray)) {
                         'message_id'=>$data['key']['id']??'',
                         'sender_name'=>'Zyler',
                         'message_type'=>$data['messageType'],
-                        'body'=>$data['message']['imageMessage']['caption']??'',
+                        'body'=>$data['message']['audioMessage']['caption']??'',
                         'is_from_me'=>$data['key']['fromMe']??'',
                         'source'=>$data['source'],
                         'reactionTo'=>null,
@@ -353,7 +356,7 @@ if (!empty($thumbnailArray)) {
                         'message_id'=>$data['key']['id']??'',
                         'sender_name'=>$pName,
                         'message_type'=>$data['messageType'],
-                        'body'=>$data['message']['imageMessage']['caption']??'',
+                        'body'=>$data['message']['audioMessage']['caption']??'',
                         'is_from_me'=>$data['key']['fromMe']??'',
                         'source'=>$data['source']??'',
                          'reactionTo'=>null,
@@ -368,7 +371,7 @@ if (!empty($thumbnailArray)) {
                     if ($chj !== null) {
 
                   $med= MediaDetails::create([
-                    'base64'=>$data['message']['base64']??'',
+                    'base64'=>'',//$data['message']['base64']??
 //'waveform'=>$data['message']['audioMessage']['waveform']??'',
                    'fileLength'=>$data['message']['audioMessage']['fileLength']['low']??'',
                    'mimetype'=>$data['message']['audioMessage']['mimetype']??'',
@@ -409,7 +412,7 @@ if (!empty($thumbnailArray)) {
                         'message_id'=>$data['key']['id']??'',
                         'sender_name'=>'Zyler',
                         'message_type'=>$data['messageType'],
-                        'body'=>$data['message']['imageMessage']['caption']??'',
+                        'body'=>$data['message']['videoMessage']['caption']??'',
                         'is_from_me'=>$data['key']['fromMe']??'',
                         'source'=>$data['source'],
                         'reactionTo'=>null,
@@ -443,7 +446,7 @@ if (!empty($thumbnailArray)) {
                         'message_id'=>$data['key']['id']??'',
                         'sender_name'=>$pName,
                         'message_type'=>$data['messageType'],
-                        'body'=>$data['message']['imageMessage']['caption']??'',
+                        'body'=>$data['message']['videoMessage']['caption']??'',
                         'is_from_me'=>$data['key']['fromMe']??'',
                         'source'=>$data['source']??'',
                          'reactionTo'=>null,
@@ -456,22 +459,31 @@ if (!empty($thumbnailArray)) {
         }
                    
                     if ($chj !== null) {
+$thumbnailRaw = $data['message']['videoMessage']['jpegThumbnail'] ?? null;
+$thumbnailBase64 = null;
 
+if (is_array($thumbnailRaw) && !empty($thumbnailRaw)) {
+    // Ensure numeric values and clean 0..N keys
+    $bytes = array_map('intval', array_values($thumbnailRaw));
+    $binaryData = pack('C*', ...$bytes);
+    $thumbnailBase64 = 'data:image/jpeg;base64,' . base64_encode($binaryData);
+}
                   $med= MediaDetails::create([
-                    'base64'=>$data['message']['base64']??'',
-//'waveform'=>$data['message']['audioMessage']['waveform']??'',
-                   'fileLength'=>$data['message']['audioMessage']['fileLength']['low']??'',
-                   'mimetype'=>$data['message']['audioMessage']['mimetype']??'',
+                    'url'=>'',
+
+                   'fileLength'=>$data['message']['videoMessage']['fileLength']['low']??'',
+                   'mimetype'=>$data['message']['videoMessage']['mimetype']??'',
                    'group_id'=>$data['key']['remoteJid']??'',
                    'message_id'=>$data['key']['id']??'',
                    'type'=>$data['messageType'],
-                   'seconds'=>$data['message']['audioMessage']['seconds']
+                   'seconds'=>$data['message']['videoMessage']['seconds'],
+                   'thumbnailBase64'=>$thumbnailBase64,
                    ]);
                     
                   $lastId= $chj->id;
                   $recent=Chats::where('id',$lastId)->first();
                  $lastMedId=$med->id;
-                 $Media=MediaDetails::where('id',$lastMedId)->value('seconds');
+                 $Media=MediaDetails::where('id',$lastMedId)->first();
 
                  $recent->media = $Media;
                   event(new HookEvent($recent));
@@ -485,5 +497,175 @@ if (!empty($thumbnailArray)) {
 
 
                 }
+
+                public function handledocumentMessage($data)
+{
+    if (empty($data)) {
+        return;
+    }
+
+    $chj = null;
+
+    try {
+
+        $key = $data['key'] ?? [];
+        $message = $data['message'] ?? [];
+        $document = $message['documentMessage'] ?? [];
+
+        $fromMe = $key['fromMe'] ?? false;
+        $groupId = $key['remoteJid'] ?? '';
+        $messageId = $key['id'] ?? '';
+
+        // Convert file size from bytes to MB
+        $fileLength = $document['fileLength']['low']
+            ?? $document['fileLength']
+            ?? 0;
+
+        $size = round(((float) $fileLength / 1048576), 2);
+
+        // Get message timestamp
+        $timestamp = Carbon::createFromTimestamp(
+            $data['messageTimestamp'] ?? time()
+        )->toDateTimeString();
+
+        // Get quoted message ID
+        $quotedMessageId = $document['contextInfo']['stanzaId']
+            ?? $message['extendedTextMessage']['contextInfo']['stanzaId']
+            ?? null;
+
+        // Handle sender information
+        if ($fromMe) {
+
+            $senderName = 'Zyler';
+            $participantContactId = '2349017251972@s.whatsapp.net';
+
+        } else {
+
+            $senderName = $data['pushName'] ?? 'Unknown';
+
+            $participantContactId = $key['participantAlt'] ?? '';
+
+            if (!empty($participantContactId)) {
+
+                // Check if participant already exists
+                $part = Participant::where(
+                    'phoneNumber',
+                    $participantContactId
+                )->first();
+
+                if (!$part) {
+
+                    Participant::create([
+                        'isAdmin' => 'true',
+                        'phoneNumber' => $participantContactId,
+                        'participant_id' => $key['participant'] ?? '',
+                        'group_id' => $groupId
+                    ]);
+
+                }
+
+                // Get contact name
+                $contact = Contacts::where(
+                    'contact_id',
+                    $participantContactId
+                )->first();
+
+                if ($contact && !empty($contact->name)) {
+                    $senderName = $contact->name;
+                }
+            }
+        }
+
+        // Create chat record
+        $chj = Chats::create([
+
+            'group_id' => $groupId,
+
+            'message_id' => $messageId,
+
+            'sender_name' => $senderName,
+
+            'message_type' => $data['messageType'] ?? 'documentMessage',
+
+            'body' => $document['caption'] ?? '',
+
+            'is_from_me' => $fromMe,
+
+            'source' => $data['source'] ?? '',
+
+            'reactionTo' => null,
+
+            'participant_contact_id' => $participantContactId,
+
+            'quoted_message_id' => $quotedMessageId,
+
+            'message_timestamp' => $timestamp,
+
+            'status' => 'DROP'
+
+        ]);
+
+        if ($chj) {
+
+            // Save document media details
+            $med = MediaDetails::create([
+
+                'base64' => '',
+
+                'width' => $document['width'] ?? '',
+
+                'height' => $document['height'] ?? '',
+
+                'fileLength' => $size,
+
+                'mimetype' => $document['mimetype'] ?? '',
+
+                'group_id' => $groupId,
+
+                'message_id' => $messageId,
+
+                'type' => $data['messageType'] ?? 'documentMessage',
+
+                'pageCount' => $document['pageCount'] ?? 1,
+
+                'documentName' => $document['fileName'] ?? 'document',
+
+                'thumbnailBase64' => ''
+
+            ]);
+
+            // Retrieve recent chat
+            $recent = Chats::where('id', $chj->id)->first();
+
+            // Attach media details
+            $recent->media = MediaDetails::where(
+                'id',
+                $med->id
+            )->get();
+
+            // Broadcast event
+            event(new HookEvent($recent));
+
+            // Log records
+            Log::info('Document message handled successfully', [
+                'message_id' => $messageId,
+                'group_id' => $groupId,
+                'document_name' => $document['fileName'] ?? '',
+                'file_size_mb' => $size
+            ]);
+
+        }
+
+    } catch (\Throwable $e) {
+
+        Log::error('Document message handling failed', [
+            'error' => $e->getMessage(),
+            'line' => $e->getLine(),
+            'file' => $e->getFile(),
+            'message_id' => $data['key']['id'] ?? null
+        ]);
+
+    }
+}
 
 }

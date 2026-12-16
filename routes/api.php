@@ -23,3 +23,5 @@ Route::post('/Dashboard/Dashsearch',[DashboardController::class, 'DashSearch'])-
 Route::post('/image/getThumbNailedImage',[GroupController::class,'getThumbNailedImage']);
 
 Route::post('/voiceNote/getVoiceNote',[GroupController::class,'getVoiceNote']);
+
+Route::post('/message/getBase64File',[GroupController::class,'getVoiceNote']);

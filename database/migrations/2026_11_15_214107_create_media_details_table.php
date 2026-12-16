@@ -20,10 +20,12 @@ return new class extends Migration
        $table->text("fileLength")->nullable();
         $table->text("height")->nullable();
         $table->text("width")->nullable();
-        $table->longText('base64')->nullable();
+        $table->longText('url')->nullable();
         $table->string('type')->nullable();
         $table->longText('thumbnailBase64')->nullable();
          $table->longText('seconds')->nullable();
+         $table->integer('pageCount')->nullable();
+         $table->integer('documentName')->nullable();
          $table->longText('waveform')->nullable();
         });
     }

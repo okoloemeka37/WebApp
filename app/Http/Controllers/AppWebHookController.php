@@ -31,6 +31,7 @@ function __construct(WhatsAppGroupService $whatsappService){
         $event = $request->input('event');
         $data = $request->input('data');
 
+        Log::info($event);
       
         // 2. Handle different event types emitted by Evolution API
     if (array_key_exists('key',$data)) {
@@ -39,8 +40,6 @@ function __construct(WhatsAppGroupService $whatsappService){
             if (str_ends_with($data['key']['remoteJid'],'@g.us')) {
 
            Log::info('WhatsApp Webhook Received: ' . $event);
-        
-      
         
                 switch ($event) {
             case 'messages.upsert':
@@ -51,7 +50,7 @@ function __construct(WhatsAppGroupService $whatsappService){
 
             case 'messages.update':
                 // A message status changed (e.g., PENDING -> SERVER_ACK -> DELIVERY_ACK)
-               // $this->handleMessageUpdate($data);
+               $this->handleMessageUpdate($data);
                 break;
 
             default:
@@ -68,9 +67,12 @@ function __construct(WhatsAppGroupService $whatsappService){
 
   public function handleMessageUpsert($data){
 
-        processIncomingMessage::dispatch($data);
+        processIncomingMessage::dispatch($data)->onQueue('upsert');
         
     }
+public function handleMessageUpdate($data){
+    Log::info($data);
+}
 
 
 
@@ -78,3 +80,6 @@ function __construct(WhatsAppGroupService $whatsappService){
 }
 
 
+
+
+// php artisan queue:work database --queue=upsert --tries=3 --timeout=60

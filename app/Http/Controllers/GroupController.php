@@ -113,23 +113,13 @@ foreach ($ftChats as $key => $chat) {
                 ?? $group->subjectTime
                 ?? $group->updated_at;
         })->values();
-
-        return view('Agent/Chats',compact('ftChats','contacts','group_Id','activeGroup','groups'));  
-         
-            } catch (\Throwable $th) {
+        
 
           $groupInfo=Group::where('group_id',$group_Id)->first();
           $partcipants=Participant::where('group_id',$group_Id)->get();
-
-
-//getting side chats
-
-//$sideGroup=DB::select('select *')
-
-        return view('Agent/Chats',compact('ftChats','contacts','group_Id','groupInfo','partcipants'));  
-
-
-        } catch (\Throwable $th) {
+        return view('Agent/Chats',compact('ftChats','contacts','group_Id','activeGroup','groups','groupInfo','partcipants'));  
+         
+            }catch (\Throwable $th) {
 
            \Log::info($th);
         }
@@ -287,21 +277,48 @@ try {
     }
 
 
-     public function getVoiceNote(Request $request){
-        
-try {
+public function getVoiceNote(Request $request){
 
-    $message_id=$request['id'];
+ $message_id=$request['id'];
+ $messageType=$request['type'];
+
+ $record=MediaDetails::where('message_id',$message_id)->first()->toArray();
+
+ $base64=NULL;
+
+ 
+    $base64=$this->whatsappService->getBase64FromMedia($message_id);
+ 
+if ($base64 !== NULL) {
+
+     $cloudDetails=$this->whatsappService->uploadBase64ToCloudinary($base64,$messageType,$message_id,$record);
+
+     if ($cloudDetails !==NULL) {
+        $media=MediaDetails::where('message_id','=',$message_id)->first();
+       
+        $media->update(['url'=>$cloudDetails['url']]);
     
-    $media=MediaDetails::where('message_id',$message_id)->first();
+        return response()->json(['success' => true,'src'=>$cloudDetails['url']],200);
+     
+        }else{
+         return response()->json([
+        'success' => false,
+        'message' => 'Media cloud upload not found'
+    ], 404);
+     }
+
     
-    if ($media === null) {
+}else{
     return response()->json([
         'success' => false,
         'message' => 'Media not found'
     ], 404);
-}else{    return response()->json(['success' => true,'src'=>$media],200);
 }
+
+        
+/* try {
+
+   
 
 } catch (\Throwable $e) {
               return response()->json([
@@ -310,7 +327,8 @@ try {
         'error' => ['message' => $e->getMessage(),]
     ], 500);
        }
+    */
     }
 
-
+ 
 }

@@ -1,6 +1,3 @@
-import VoiceNote from "./Chats";
-
-
 let ChatId=[];
 function srt(){
     const allChats=document.querySelectorAll('.chatM');
@@ -86,7 +83,8 @@ function HandleReply(replyId) {
                     if(event.message.length > 0){
 
                         const messa=JSON.parse(event.message)
-                        messa.forEach(updateSidebarPreview);
+                       
+                       updateSidebarPreview(messa)
                         
                         const mess=JSON.parse(event.message)
 
@@ -120,6 +118,9 @@ function HandleReply(replyId) {
                                  case 'videoMessage':
                                      videoHandler(mess); 
                                 break; 
+                                case 'documentMessage':
+                                     handleDocument(mess); 
+                                break; 
                                 
                                 default:
                                     break;
@@ -134,8 +135,7 @@ function HandleReply(replyId) {
 
 
                     replyMe()
-                    thumbDownloadFunc()
-                    //document.getElementById('connection-status').textContent ='Live update received!';
+                    
                 });
         });
 
@@ -207,7 +207,7 @@ function converHandler(mess) {
 
     <!-- Avatar -->
     <div class="w-7 h-7 mb-4 rounded-full bg-orange-100 border border-orange-200/70 flex items-center justify-center text-[10px] font-bold text-orange-600 shrink-0">
-        JD
+        ${(mess['sender_name'] ?? 'U').substring(0, 2).toUpperCase()}
     </div>
 
     <div class="min-w-0">
@@ -283,18 +283,23 @@ function ReactHandler(mess){
 }
 
 
-function imageHandler(mess){
-                          const MessageHolder = document.querySelector("#MessageHolder");
+function imageHandler(mess) {
+    console.log(mess);
+    const MessageHolder = document.querySelector("#MessageHolder");
 
-                 let snip={id:mess['message_id'],name:mess['send_name'],'body':mess['body']}
-                                ChatId.push(snip);
-                                 const safeMessage = document.createElement("p");
-                                    safeMessage.className = "text-xs leading-relaxed";
-                                    safeMessage.textContent = mess['body'];
-                                    
-                                   
+    let snip = {
+        id: mess['message_id'],
+        name: mess['send_name'],
+        body: mess['body']
+    };
 
-                                    const Message_Temp =mess['is_from_me']==1? 
+    ChatId.push(snip);
+
+    const safeMessage = document.createElement("p");
+    safeMessage.className = "text-[13px] leading-relaxed whitespace-pre-wrap break-words";
+    safeMessage.textContent = mess['body'];
+
+    const Message_Temp = mess['is_from_me'] == 1 ?
 `
 <div class="flex justify-end items-end mit${mess['message_id']} chatM mb-3"
     id="${mess['message_id']}"
@@ -304,37 +309,40 @@ function imageHandler(mess){
 
     <div class="max-w-[85%] sm:max-w-[65%] lg:max-w-[55%] min-w-0">
 
-        <div class="inline-block max-w-full bg-[#ea580c] text-white rounded-2xl rounded-tr-[5px] px-3 py-1.5 shadow-sm relative">
+        <div class="inline-block max-w-full bg-[#ea580c] text-white rounded-2xl rounded-tr-[5px] p-2 shadow-sm relative">
 
-            <!-- Original message being replied to -->
             <div class="reply-content"></div>
 
-            <!-- Sender -->
-            <div class="text-[10px] font-bold text-orange-100 mb-0.5">
+            <div class="text-[10px] font-bold text-orange-100 mb-1 px-1">
                 You (Zyler)
             </div>
-                                                        ${(mess['media'].length !== 0)
-                                                        ? `<div class="relative w-[100px] h-[100px] group">
-    <img 
-        width="100px" 
-        height="100px" 
-        src="${mess['media']}" 
-        alt=""
-        class="w-full h-full object-cover rounded-lg"
-    >
 
-    <p class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"
-        title="Download image"
-    >
-        <i class="fa-solid fa-download text-white text-xl"></i>
-    </p>
-</div>
-                                                        `: ''}
-            <!-- Message -->
-            <div class="message-content text-[13px] leading-[1.45] whitespace-pre-wrap break-words"></div>
+       
+            ${(mess['media'].length !== 0) ? `
+            <div class="relative w-full max-w-[280px] overflow-hidden rounded-xl group bg-slate-100">
 
-            <!-- Timestamp -->
-            <div class="flex justify-end mt-1">
+                <img
+                    width="280"
+                    height="280"
+                    id="thugIMG${mess['message_id']}"
+                    src="${mess['media']}"
+                    alt=""
+                    class="block w-full max-h-[320px] object-cover rounded-xl"
+                >
+
+              <p id="load${mess['message_id']}"
+    class="ImageDownload${mess['message_id']} absolute top-2 left-2 w-8 h-8 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm border border-white/20 shadow-md"
+    title="Loading image">
+       <i class="fa-solid fa-download text-xs"></i>
+</p>
+            </div>
+            ` : ''
+            
+            }
+
+            <div class="message-content text-[13px] leading-[1.45] whitespace-pre-wrap break-words mt-1 px-1"></div>
+
+            <div class="flex justify-end mt-1 px-1">
                 <span class="text-[9px] text-orange-100/80">
                     ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
                 </span>
@@ -342,7 +350,6 @@ function imageHandler(mess){
 
         </div>
 
-        <!-- Reactions -->
         <div class="flex justify-end -mt-2 pr-2 relative z-10">
             <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
                 <span class="text-[10px] font-bold text-slate-500 pl-0.5 react${mess['message_id']}">0</span>
@@ -360,78 +367,82 @@ function imageHandler(mess){
     body="${mess['body']}"
     participantId="${mess['participant_contact_id']}">
 
-    <!-- Avatar -->
     <div class="w-7 h-7 mb-4 rounded-full bg-orange-100 border border-orange-200/70 flex items-center justify-center text-[10px] font-bold text-orange-600 shrink-0">
-        JD
+                ${(mess['sender_name'] ?? 'U').substring(0, 2).toUpperCase()}
+
     </div>
 
-    <div class="min-w-0">
+    <div class="min-w-0 max-w-full">
 
-        <div class="inline-block max-w-full bg-white border border-slate-200/80 rounded-2xl rounded-bl-[5px] px-3 py-1.5 shadow-sm relative">
+        <div class="inline-block max-w-full bg-white border border-slate-200/80 rounded-2xl rounded-bl-[5px] p-2 shadow-sm relative">
 
-            <!-- Original message being replied to -->
             <div class="reply-content"></div>
 
-                                                    <!-- Sender -->
-                                                    <div class="text-[10px] font-bold text-orange-600 mb-0.5">
-                                                        ${mess['sender_name']}
-                                                    </div>
-                                                      ${(mess['media'].length !== 0)
-                                                        ? `<div class="relative w-[100px] h-[100px] group">
-    <img 
-        width="100px" 
-        height="100px" 
-        id="thu${mess['message_id']}"
-        src="${mess['media']}" 
-        alt=""
-        class="w-full h-full object-cover rounded-lg"
-    >
+            <div class="text-[10px] font-bold text-orange-600 mb-1 px-1">
+                ${mess['sender_name']}
+            </div>
 
-    <p id="${mess['message_id']}" class="thumbDownload absolute inset-0 flex items-center justify-center bg-black/40 opacity-100 rounded-lg"
-        title="Download image"
-    >
-        <i class="fa-solid fa-download text-white text-xl"></i>
-    </p>
+            ${(mess['media'].length !== 0) ? `
+            <div class="relative w-full max-w-[280px] overflow-hidden rounded-xl group bg-slate-100">
+
+                <img
+                    width="280"
+                    height="280"
+                    id="thugIMG${mess['message_id']}"
+                    src="${mess['media']}"
+                    alt=""
+                    class="block w-full max-h-[320px] object-cover rounded-xl"
+                >
+
+              <p
+                id="load${mess['message_id']}"
+    class="ImageDownload${mess['message_id']} absolute top-2 left-2 w-8 h-8 flex items-center justify-center rounded-full bg-black/50 backdrop-blur-sm border border-white/20 shadow-md"
+    title="Loading image"
+>
+       <i class="fa-solid fa-download text-xs"></i>
+</p>
+            </div>
+            ` : ''
+            
+            }
+
+            <div class="message-content text-[13px] leading-[1.45] text-slate-700 whitespace-pre-wrap break-words mt-1 px-1"></div>
+
+            <div class="flex justify-end mt-1 px-1">
+                <span class="text-[9px] text-slate-400">
+                    ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="flex justify-start -mt-2 pl-2 relative z-10">
+            <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
+                <span class="text-[10px] font-bold text-slate-500 pl-0.5 react${mess['message_id']}">0</span>
+            </div>
+        </div>
+
+    </div>
 </div>
-                                                        `: ''}
-                                                    <!-- Message -->
-                                                    <div class="message-content text-[13px] leading-[1.45] text-slate-700 whitespace-pre-wrap break-words"></div>
-                                                   
-                                                    <!-- Timestamp -->
-                                                    <div class="flex justify-end mt-1">
-                                                        <span class="text-[9px] text-slate-400">
-                                                            ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
-                                                        </span>
-                                                    </div>
+`;
 
-                                                </div>
+    MessageHolder.insertAdjacentHTML('beforeend', Message_Temp);
 
-                                                <!-- Reactions -->
-                                                <div class="flex justify-start -mt-2 pl-2 relative z-10">
-                                                    <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
-                                                        <span class="text-[10px] font-bold text-slate-500 pl-0.5 react${mess['message_id']}">0</span>
-                                                    </div>
-                                                </div>
+    MessageHolder.lastElementChild
+        .querySelector('.message-content')
+        .replaceWith(safeMessage);
 
-                                            </div>
-                                        </div>
-                                        `
-                                        ;
+    const safereply = document.createElement("div");
+    safereply.className = "text-xs leading-relaxed";
+    safereply.innerHTML = HandleReply(mess['quoted_message_id']);
 
-                                    MessageHolder.insertAdjacentHTML('beforeend', Message_Temp);
+    MessageHolder.lastElementChild
+        .querySelector('.reply-content')
+        .replaceWith(safereply);
 
-                                    MessageHolder.lastElementChild
-                                        .querySelector('.message-content')
-                                        .replaceWith(safeMessage);
-                                        
-                                       
-                                         const safereply = document.createElement("div");
-                                         safereply.className = "text-xs leading-relaxed";
-                                            safereply.innerHTML = HandleReply(mess['quoted_message_id']);
-                                        MessageHolder.lastElementChild.querySelector('.reply-content').replaceWith(safereply);
-                                
-                                    MessageHolder.scrollTop = MessageHolder.scrollHeight;
-                            
+    MessageHolder.scrollTop = MessageHolder.scrollHeight;
+
+    GetImage(mess['message_id'], mess['message_type']);
 }
 
 function audioHandler(mess){
@@ -445,7 +456,10 @@ function audioHandler(mess){
                                     
                                    
 
-                                    const Message_Temp =mess['is_from_me']==1? 
+                                    
+
+                                   const Message_Temp = mess['is_from_me'] == 1 ?
+
 `
 <div class="flex justify-end items-end mit${mess['message_id']} chatM mb-3"
     id="${mess['message_id']}"
@@ -455,34 +469,63 @@ function audioHandler(mess){
 
     <div class="max-w-[85%] sm:max-w-[65%] lg:max-w-[55%] min-w-0">
 
+        <!-- Message Bubble -->
         <div class="inline-block max-w-full bg-[#ea580c] text-white rounded-2xl rounded-tr-[5px] px-3 py-1.5 shadow-sm relative">
 
-            <!-- Original message being replied to -->
+            <!-- Reply Preview -->
             <div class="reply-content"></div>
 
             <!-- Sender -->
-            <div class="text-[10px] font-bold text-orange-100 mb-0.5">
+            <div class="text-[10px] font-bold text-orange-100 mb-1">
                 You (Zyler)
             </div>
-                                                        ${(mess['media'].length !== 0)
-                                                        ? `<div class="relative w-[100px] h-[100px] group">
-    <img 
-        width="100px" 
-        height="100px" 
-        src="${mess['media']}" 
-        alt=""
-        class="w-full h-full object-cover rounded-lg"
-    >
 
-    <p class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg"
-        title="Download image"
-    >
-        <i class="fa-solid fa-download text-white text-xl"></i>
-    </p>
-</div>
-                                                        `: ''}
-            <!-- Message -->
-            <div class="message-content text-[13px] leading-[1.45] whitespace-pre-wrap break-words"></div>
+            <!-- Voice Note Player -->
+            <div class="flex items-center gap-3 w-64 max-w-full rounded-xl bg-neutral-800 p-2.5 text-white">
+
+                <!-- Play Button -->
+                <button data-audio=""
+                    onclick="VoiceNote(this)"
+                    id="CastVN${mess['message_id']}"
+                    class="playVN w-9 h-9 shrink-0 rounded-full bg-orange-600 flex items-center justify-center text-white">
+
+                    <i class="fa-solid fa-play text-sm"></i>
+                </button>
+
+                <!-- Download Button -->
+                <div id="${mess['message_id']}"
+                    class="VoiceDLBtn${mess['message_id']} -ml-2 relative w-9 h-9 shrink-0 rounded-full bg-white/70 backdrop-blur-sm border border-white/50 shadow-sm flex items-center justify-center text-orange-600"
+                    title="Downloading voice note">
+
+                    <i class="fa-solid fa-download text-lg"></i>
+                </div>
+
+                <!-- Waveform + Timer -->
+                <div class="flex-1 min-w-0">
+
+                    <div class="flex items-center gap-[3px] h-6 freqHolder">
+                        <span class="w-1 h-3 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-5 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-4 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-6 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-3 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-5 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-4 bg-neutral-500 rounded-full"></span>
+                    </div>
+
+                    <div class="flex justify-between text-[10px] text-neutral-400 mt-1">
+                        <span class="timer">0:00</span>
+                        <span>${mess['media']}secs</span>
+                    </div>
+
+                </div>
+
+                <!-- Speaker -->
+                <p class="VnSpeaker shrink-0">
+                    <i class="fa-solid fa-volume-xmark text-neutral-400"></i>
+                </p>
+
+            </div>
 
             <!-- Timestamp -->
             <div class="flex justify-end mt-1">
@@ -503,7 +546,9 @@ function audioHandler(mess){
     </div>
 </div>
 `
+
 :
+
 `
 <div class="flex items-end gap-2 max-w-[90%] sm:max-w-[75%] mb-3 mit${mess['message_id']} chatM"
     id="${mess['message_id']}"
@@ -513,63 +558,85 @@ function audioHandler(mess){
 
     <!-- Avatar -->
     <div class="w-7 h-7 mb-4 rounded-full bg-orange-100 border border-orange-200/70 flex items-center justify-center text-[10px] font-bold text-orange-600 shrink-0">
-        JD
+        ${(mess['sender_name'] ?? 'U').substring(0, 2).toUpperCase()}
     </div>
 
     <div class="min-w-0">
 
+        <!-- Message Bubble -->
         <div class="inline-block max-w-full bg-white border border-slate-200/80 rounded-2xl rounded-bl-[5px] px-3 py-1.5 shadow-sm relative">
-                          <div class="flex items-center mb-1 gap-3 w-64 rounded-xl bg-neutral-800 p-2.5 text-white">
 
- <button data-audio="" onclick="VoiceNote(this)" id="VN${mess['message_id']}"
-    class="playVN w-9 h-9 shrink-0 rounded-full bg-orange-600 flex items-center justify-center text-white">
-    <i class="fa-solid fa-play text-sm"></i>
-</button>
+            <!-- Sender -->
+            <div class="text-[10px] font-bold text-slate-500 mb-1">
+                ${mess['sender_name']}
+            </div>
 
-<button type="button" id="${mess['message_id']}"
-    class="VoiceNote -ml-12 relative w-9 h-9 shrink-0 rounded-full bg-white/70 backdrop-blur-sm border border-white/50 shadow-sm flex items-center justify-center text-orange-600 hover:bg-white/90 transition"
-    title="Download voice note">
-    <i class="fa-solid fa-download text-lg"></i>
-</button>
-    <div class="flex-1 min-w-0">
-        <div class="flex items-center gap-[3px] h-6 freqHolder">
-            <span class="w-1 h-3 bg-nuetral-500 rounded-full"></span>
-            <span class="w-1 h-5 bg-nuetral-500 rounded-full"></span>
-            <span class="w-1 h-4 bg-nuetral-500 rounded-full"></span>
-            <span class="w-1 h-6 bg-nuetral-500 rounded-full"></span>
-            <span class="w-1 h-3 bg-nuetral-500 rounded-full"></span>
-            <span class="w-1 h-5 bg-neutral-500 rounded-full"></span>
-            <span class="w-1 h-4 bg-neutral-500 rounded-full"></span>
-         
+            <!-- Voice Note Player -->
+            <div class="flex items-center gap-3 w-64 max-w-full rounded-xl bg-neutral-800 p-2.5 text-white">
+
+                <!-- Play Button -->
+                <button data-audio=""
+                    onclick="VoiceNote(this)"
+                    id="CastVN${mess['message_id']}"
+                    class="playVN w-9 h-9 shrink-0 rounded-full bg-orange-600 flex items-center justify-center text-white">
+
+                    <i class="fa-solid fa-play text-sm"></i>
+                </button>
+
+                <!-- Download Button -->
+                <div id="${mess['message_id']}"
+                    class="VoiceDLBtn${mess['message_id']} -ml-2 relative w-9 h-9 shrink-0 rounded-full bg-white/70 backdrop-blur-sm border border-white/50 shadow-sm flex items-center justify-center text-orange-600"
+                    title="Downloading voice note">
+
+                    <i class="fa-solid fa-download text-lg"></i>
+                </div>
+
+                <!-- Waveform + Timer -->
+                <div class="flex-1 min-w-0">
+
+                    <div class="flex items-center gap-[3px] h-6 freqHolder">
+                        <span class="w-1 h-3 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-5 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-4 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-6 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-3 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-5 bg-neutral-500 rounded-full"></span>
+                        <span class="w-1 h-4 bg-neutral-500 rounded-full"></span>
+                    </div>
+
+                    <div class="flex justify-between text-[10px] text-neutral-400 mt-1">
+                        <span class="timer">0:00</span>
+                        <span>${mess['media']}secs</span>
+                    </div>
+
+                </div>
+
+                <!-- Speaker -->
+                <p class="VnSpeaker shrink-0">
+                    <i class="fa-solid fa-volume-xmark text-neutral-400"></i>
+                </p>
+
+            </div>
+
+            <!-- Timestamp -->
+            <div class="flex justify-end mt-1">
+                <span class="text-[9px] text-slate-400">
+                    ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
+                </span>
+            </div>
+
         </div>
 
-        <div class="flex justify-between text-[10px] text-neutral-400 mt-1">
-            <span class="timer">0:00</span>
-            <span>${mess['media']}secs</span>
+        <!-- Reactions -->
+        <div class="flex justify-start -mt-2 pl-2 relative z-10">
+            <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
+                <span class="text-[10px] font-bold text-slate-500 pl-0.5 react${mess['message_id']}">0</span>
+            </div>
         </div>
+
     </div>
-<p class="VnSpeaker"><i class="fa-solid fa-volume-xmark text-neutral-400"></i></p>
-    
-            </div>                            
-                                                    <!-- Timestamp -->
-                                                    <div class="flex justify-end mt-1">
-                                                        <span class="text-[9px] text-slate-400">
-                                                            ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
-                                                        </span>
-                                                    </div>
-
-                                                </div>
-
-                                                <!-- Reactions -->
-                                                <div class="flex justify-start -mt-2 pl-2 relative z-10">
-                                                    <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
-                                                        <span class="text-[10px] font-bold text-slate-500 pl-0.5 react${mess['message_id']}">0</span>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                        </div>
-                                        `
+</div>
+`;
                                         ;
 
                                     MessageHolder.insertAdjacentHTML('beforeend', Message_Temp);
@@ -577,12 +644,475 @@ function audioHandler(mess){
                                   
                                 
                                     MessageHolder.scrollTop = MessageHolder.scrollHeight;
-    getVoiceNote()                        
+    
+                                    setTimeout(() => {
+                                        GetBase64(mess['message_id'],'audioMessage',mess['is_from_me'],mess['group_id'])   
+                                    }, 1000);
 }
+  
 
 function videoHandler(mess){
     console.log(mess);
+     const MessageHolder = document.querySelector("#MessageHolder");
+
+    let snip = {
+        id: mess['message_id'],
+        name: mess['send_name'],
+        body: mess['body']
+    };
+
+    ChatId.push(snip);
+
+    const safeMessage = document.createElement("p");
+    safeMessage.className = "text-[13px] leading-relaxed whitespace-pre-wrap break-words";
+    safeMessage.textContent = mess['body'];
+
+
+const Message_Temp = mess['is_from_me'] == 1 ?
+`
+<div class="flex justify-end items-end mit${mess['message_id']} chatM mb-3"
+    id="${mess['message_id']}"
+    name="${mess['sender_name']}"
+    body="${mess['body']}"
+    participantId="${mess['participant_contact_id']}">
+
+    <div class="w-fit max-w-[90%] sm:max-w-[75%] lg:max-w-[65%] min-w-0">
+
+        <div class="inline-block max-w-full min-w-0 bg-[#ea580c] text-white rounded-2xl rounded-tr-[5px] p-2 shadow-sm relative">
+
+            <div class="reply-content"></div>
+
+            <div class="text-[10px] font-bold text-orange-100 mb-1 px-1">
+                You (Zyler)
+            </div>
+
+          <div id="${mess['message_id']}"
+        class="videoMessage realVidDis${mess['message_id']}  group relative w-[min(75vw,420px)] max-w-full overflow-hidden rounded-2xl bg-[#171717] border border-white/10 shadow-lg cursor-pointer mb-2"
+        data-video="${mess['media']['url']}"  onclick="PlayVideo(this)">
+  <!-- Video will be rendered here -->
+    <div class="videoSurface absolute inset-0"></div>
+    
+        <!-- Video Preview Area -->
+        <div class="thumbnailOverlay relative aspect-video w-full overflow-hidden bg-neutral-900">
+
+            <!-- Thumbnail / Video Background -->
+            <img
+                src="${mess['media']['thumbnailBase64']}"
+                alt="Video preview"
+                class="absolute inset-0 w-full h-full object-cover"
+            >
+
+            <!-- Dark Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/20"></div>
+
+  
+                    <!-- Loading icon -->
+                    <div class="loadingDiv${mess['message_id']} absolute inset-0 flex items-center justify-center">
+                    
+                    <div class="w-8 h-8 downlVidBtn${mess['message_id']}  rounded-full bg-black/60 backdrop-blur-md border border-white/20 flex items-center justify-center">
+                    <span><i class="fa-solid fa-download text-lg text-orange-400"></i></span>  
+                    </div>
+                    </div>  
+
+            <!-- Video Label -->
+            <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10">
+                <i class="fa-solid fa-video text-orange-400 text-[10px]"></i>
+                <span class="text-[9px] font-semibold tracking-wide text-white uppercase">Video</span>
+            </div>
+
+            <!-- Duration -->
+            <div class="absolute bottom-3 right-3 px-2 py-1 rounded-md bg-black/70 backdrop-blur-sm text-white text-[10px] font-semibold tabular-nums">
+                 ${mess['media']['seconds']}s
+            </div>
+
+        </div>
+
+        <!-- Video Footer -->
+        <div class="flex items-center justify-between gap-3 px-3.5 py-3 bg-[#202020]">
+
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-orange-600/15 border border-orange-500/20 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-film text-orange-400 text-xs"></i>
+                </div>
+
+                <div class="min-w-0">
+                    <p class="text-[11px] font-semibold text-white truncate">
+                        Video message
+                    </p>
+                    <p class="text-[9px] text-neutral-400">
+                        Tap to play
+                    </p>
+                </div>
+            </div>
+
+            <i class="fa-solid fa-arrow-up-right-from-square text-neutral-500 text-xs group-hover:text-orange-400 transition shrink-0"></i>
+
+        </div>
+   
+   
+    </div>
+
+
+            <div class="message-content text-[13px] leading-[1.45] whitespace-pre-wrap break-words mt-1 px-1"></div>
+
+            <div class="flex justify-end mt-1 px-1">
+                <span class="text-[9px] text-orange-100/80">
+                    ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="flex justify-end -mt-2 pr-2 relative z-10">
+            <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
+                <span class="text-[10px] font-bold text-slate-500 pl-0.5">0</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+`
+:
+`
+<div class="flex items-end gap-2 max-w-[95%] sm:max-w-[85%] mb-3 mit${mess['message_id']} chatM"
+    id="${mess['message_id']}"
+    name="${mess['sender_name']}"
+    body="${mess['body']}"
+    participantId="${mess['participant_contact_id']}">
+
+    <div class="w-7 h-7 mb-4 rounded-full bg-orange-100 border border-orange-200/70 flex items-center justify-center text-[10px] font-bold text-orange-600 shrink-0">
+                ${(mess['sender_name'] ?? 'U').substring(0, 2).toUpperCase()}
+
+    </div>
+
+    <div class="min-w-0 flex-1">
+
+        <div class="inline-block max-w-full min-w-0 bg-white border border-slate-200/80 rounded-2xl rounded-bl-[5px] p-2 shadow-sm relative">
+
+            <div class="text-[10px] font-bold text-orange-600 mb-1 px-1">
+                ${mess['sender_name']}
+            </div>
+
+           
+   <div id="${mess['message_id']}"
+        class="videoMessage realVidDis${mess['message_id']}  group relative w-[min(75vw,420px)] max-w-full overflow-hidden rounded-2xl bg-[#171717] border border-white/10 shadow-lg cursor-pointer mb-2"
+        data-video="${mess['media']['url']}"  onclick="PlayVideo(this)">
+  <!-- Video will be rendered here -->
+    <div class="videoSurface absolute inset-0"></div>
+    
+        <!-- Video Preview Area -->
+        <div class="thumbnailOverlay relative aspect-video w-full overflow-hidden bg-neutral-900">
+
+            <!-- Thumbnail / Video Background -->
+            <img
+                src="${mess['media']['thumbnailBase64']}"
+                alt="Video preview"
+                class="absolute inset-0 w-full h-full object-cover"
+            >
+
+            <!-- Dark Overlay -->
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/20"></div>
+
+  
+                    <!-- Loading icon -->
+                    <div class="loadingDiv${mess['message_id']} absolute inset-0 flex items-center justify-center">
+                    
+                    <div class="w-8 h-8 downlVidBtn${mess['message_id']}  rounded-full bg-black/60 backdrop-blur-md border border-white/20 flex items-center justify-center">
+                    <span><i class="fa-solid fa-download text-lg text-orange-400"></i></span>  
+                    </div>
+                    </div>  
+
+            <!-- Video Label -->
+            <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10">
+                <i class="fa-solid fa-video text-orange-400 text-[10px]"></i>
+                <span class="text-[9px] font-semibold tracking-wide text-white uppercase">Video</span>
+            </div>
+
+            <!-- Duration -->
+            <div class="absolute bottom-3 right-3 px-2 py-1 rounded-md bg-black/70 backdrop-blur-sm text-white text-[10px] font-semibold tabular-nums">
+                 ${mess['media']['seconds']}s
+            </div>
+
+        </div>
+
+        <!-- Video Footer -->
+        <div class="flex items-center justify-between gap-3 px-3.5 py-3 bg-[#202020]">
+
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-orange-600/15 border border-orange-500/20 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-film text-orange-400 text-xs"></i>
+                </div>
+
+                <div class="min-w-0">
+                    <p class="text-[11px] font-semibold text-white truncate">
+                        Video message
+                    </p>
+                    <p class="text-[9px] text-neutral-400">
+                        Tap to play
+                    </p>
+                </div>
+            </div>
+
+            <i class="fa-solid fa-arrow-up-right-from-square text-neutral-500 text-xs group-hover:text-orange-400 transition shrink-0"></i>
+
+        </div>
+   
+   
+    </div>
+
+
+
+            <div class="message-content text-[13px] leading-[1.45] whitespace-pre-wrap break-words mt-1 px-1"></div>
+
+            <div class="flex justify-end mt-1 px-1">
+                <span class="text-[9px] text-slate-400">
+                    ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="flex justify-start -mt-2 pl-2 relative z-10">
+            <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
+                <span class="text-[10px] font-bold text-slate-500 pl-0.5">0</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+`;
+
+MessageHolder.insertAdjacentHTML('beforeend', Message_Temp);
+
+const insertedMessage = MessageHolder.lastElementChild;
+
+insertedMessage.querySelector('.message-content').textContent = mess['body'] || '';
+
+MessageHolder.scrollTop = MessageHolder.scrollHeight;
+
+
+    //GetVideo(mess['message_id'], mess['message_type'],mess['is_from_me'],mess['group_id']);
+
 }
+
+
+function handleDocument(mess) {
+    console.log(mess)
+
+    const MessageHolder = document.querySelector("#MessageHolder");
+
+    let snip = {
+        id: mess['message_id'],
+        name: mess['send_name'],
+        body: mess['body']
+    };
+
+    ChatId.push(snip);
+
+    const safeMessage = document.createElement("p");
+    safeMessage.className = "text-[13px] leading-relaxed whitespace-pre-wrap break-words";
+    safeMessage.textContent = mess['body'];
+
+    const Message_Temp = mess['is_from_me'] == 1 ?
+
+ `
+<div class="flex justify-end items-end mit${mess['message_id']} chatM mb-3"
+    id="${mess['message_id']}"
+    name="${mess['sender_name']}"
+    body="${mess['body']}"
+    participantId="${mess['participant_contact_id']}">
+
+    <div class="max-w-[85%] sm:max-w-[65%] lg:max-w-[55%] min-w-0">
+
+        <div class="inline-block max-w-full bg-[#ea580c] text-white rounded-2xl rounded-tr-[5px] p-2 shadow-sm relative">
+
+            <div class="reply-content"></div>
+
+            <div class="text-[10px] font-bold text-orange-100 mb-1 px-1">
+                You (Zyler)
+            </div>
+
+
+<div class="fileMessage group w-[min(75vw,420px)] max-w-full mb-2 overflow-hidden rounded-2xl border border-white/10 bg-[#202020] shadow-lg">   
+
+                    <!-- File Content -->
+                    <div class="flex items-center gap-3 p-3.5">
+
+                        <!-- File Icon -->
+                        <div class="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-orange-600/15 border border-orange-500/20">
+                            <i class="fa-solid fa-file-lines text-orange-400 text-xl"></i>
+                        </div>
+
+                        <!-- File Details -->
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-white truncate" title="${mess['media']['documentName']}" > ${mess['media'][0]['documentName']}</p>
+
+                            <div class="flex items-center gap-2 mt-1 text-[10px] text-neutral-400">
+                                <span>${mess['media'][0]['mimetype']}</span>
+                                <span class="w-1 h-1 rounded-full bg-neutral-600"></span>
+                                <span>${mess['media'][0]['fileLength']}MB</span>
+                                <span class="w-1 h-1 rounded-full bg-neutral-600"></span>
+                                <span>${mess['media'][0]['pageCount']} Pages</span>
+                            </div>
+                        </div>
+
+                        <!-- Download Button -->
+                         <div class="holdTHG${mess['message_id']}">
+                           <button  onclick="DownloadDocument(this,'${mess['message_id']}','${mess['message_type']}')" class="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-orange-400 hover:bg-orange-600 hover:text-white transition downlVidBtn${mess['message_id']}">
+                            <i class="fa-solid fa-download text-sm"></i>
+                        </button>
+                        </div>
+
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="flex items-center justify-between px-3.5 py-2.5 bg-black/20 border-t border-white/5">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-paperclip text-neutral-500 text-[10px]"></i>
+                            <span class="text-[10px] text-neutral-400">File attachment</span>
+                        </div>
+
+                      
+                    </div>
+
+                </div>
+            
+
+            <div class="message-content text-[13px] leading-[1.45] whitespace-pre-wrap break-words mt-1 px-1"></div>
+
+            <div class="flex justify-end mt-1 px-1">
+                <span class="text-[9px] text-orange-100/80">
+                    ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="flex justify-end -mt-2 pr-2 relative z-10">
+            <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
+                <span class="text-[10px] font-bold text-slate-500 pl-0.5 react${mess['message_id']}">0</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+`
+:
+`
+<div class="flex items-end gap-2 max-w-[90%] sm:max-w-[75%] mb-3 mit${mess['message_id']} chatM"
+    id="${mess['message_id']}"
+    name="${mess['sender_name']}"
+    body="${mess['body']}"
+    participantId="${mess['participant_contact_id']}">
+
+    <div class="w-7 h-7 mb-4 rounded-full bg-orange-100 border border-orange-200/70 flex items-center justify-center text-[10px] font-bold text-orange-600 shrink-0">
+                ${(mess['sender_name'] ?? 'U').substring(0, 2).toUpperCase()}
+
+    </div>
+
+    <div class="min-w-0 max-w-full">
+
+        <div class="inline-block max-w-full bg-white border border-slate-200/80 rounded-2xl rounded-bl-[5px] p-2 shadow-sm relative">
+
+            <div class="reply-content"></div>
+
+            <div class="text-[10px] font-bold text-orange-600 mb-1 px-1">
+                ${mess['sender_name']}
+            </div>
+
+           <div class="fileMessage group w-[min(75vw,420px)] max-w-full mb-2 overflow-hidden rounded-2xl border border-white/10 bg-[#202020] shadow-lg">   
+
+                    <!-- File Content -->
+                    <div class="flex items-center gap-3 p-3.5">
+
+                        <!-- File Icon -->
+                        <div class="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-orange-600/15 border border-orange-500/20">
+                            <i class="fa-solid fa-file-lines text-orange-400 text-xl"></i>
+                        </div>
+
+                        <!-- File Details -->
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-white truncate" title="${mess['media']['documentName']}" > ${mess['media'][0]['documentName']}</p>
+
+                            <div class="flex items-center gap-2 mt-1 text-[10px] text-neutral-400">
+                                <span>${mess['media'][0]['mimetype']}</span>
+                                <span class="w-1 h-1 rounded-full bg-neutral-600"></span>
+                                <span>${mess['media'][0]['fileLength']}MB</span>
+                                <span class="w-1 h-1 rounded-full bg-neutral-600"></span>
+                                <span>${mess['media'][0]['pageCount']} Pages</span>
+                            </div>
+                        </div>
+
+                        <!-- Download Button -->
+                         <div class="holdTHG${mess['message_id']}">
+                           <button  onclick="DownloadDocument(this,'${mess['message_id']}','${mess['message_type']}')" class="w-9 h-9 shrink-0 flex items-center justify-center rounded-full bg-white/5 border border-white/10 text-orange-400 hover:bg-orange-600 hover:text-white transition downlVidBtn${mess['message_id']}">
+                            <i class="fa-solid fa-download text-sm"></i>
+                        </button>
+                        </div>
+
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="flex items-center justify-between px-3.5 py-2.5 bg-black/20 border-t border-white/5">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-paperclip text-neutral-500 text-[10px]"></i>
+                            <span class="text-[10px] text-neutral-400">File attachment</span>
+                        </div>
+
+                      
+                    </div>
+
+                </div>
+            
+            
+
+            <div class="message-content text-[13px] leading-[1.45] text-slate-700 whitespace-pre-wrap break-words mt-1 px-1"></div>
+
+            <div class="flex justify-end mt-1 px-1">
+                <span class="text-[9px] text-slate-400">
+                    ${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="flex justify-start -mt-2 pl-2 relative z-10">
+            <div class="inline-flex items-center gap-1 bg-white border border-slate-200 rounded-full px-2.5 py-0.5 shadow-sm text-xs react${mess['message_id']}">
+                <span class="text-[10px] font-bold text-slate-500 pl-0.5 react${mess['message_id']}">0</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+`;
+
+     MessageHolder.insertAdjacentHTML('beforeend', Message_Temp);
+
+    MessageHolder.lastElementChild
+        .querySelector('.message-content')
+        .replaceWith(safeMessage);
+
+    const safereply = document.createElement("div");
+    safereply.className = "text-xs leading-relaxed";
+    safereply.innerHTML = HandleReply(mess['quoted_message_id']);
+
+    MessageHolder.lastElementChild
+        .querySelector('.reply-content')
+        .replaceWith(safereply);
+
+    MessageHolder.scrollTop = MessageHolder.scrollHeight;
+}
+
+
+
+
+
+
+
+
+
+
+
 //REPLY SECTION
 function replyMe(){
 const replyMess=document.querySelectorAll('.replyMess');
@@ -620,37 +1150,28 @@ stb()
 
 ///DOWNLOAD THUMBNAIL PICTURES
 
-function thumbDownloadFunc(){
-    const thumbDownload=document.querySelectorAll('.thumbDownload');
 
-    thumbDownload.forEach(tr=>{
 
-            tr.addEventListener('click',async function () {
 
-                document.querySelector(".topErr").classList.add('hidden');
-                document.querySelector(".pageError").innerHTML=''
+async function GetBase64(messageId,messageType,fromMe,groupId){
 
-                //replace download Icon to loader;
-                const loader = document.createElement('p');
+     const loader = document.createElement('div');
+                                loader.className = 'w-5 h-5 border-2 border-gray-300 border-t-orange-500 rounded-full animate-spin';
+                                const downlBtn=".VoiceDLBtn"+messageId;
+                                document.querySelector(downlBtn).replaceChildren(loader)
 
-                    loader.className = 'w-10 h-10 border-2 border-gray-300 border-t-blue-400 rounded-full animate-spin';
+    const formData=new FormData();
+        formData.append('id',messageId);
+        formData.append('type',messageType);
 
-                    tr.replaceChildren(loader);
-
-                
-               try {
-                const message_id=tr.id;
-                console.log(message_id);
-                const formdata=new FormData();
-                formdata.append('id',message_id)
-                
-                const response= await fetch("/api/image/getThumbNailedImage",{
+             try {
+              const response= await fetch("/api/voiceNote/getVoiceNote",{
                             method:'POST',
                             headers:{
                                    'Accept': 'application/json',
                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                             },
-                            body:formdata
+                            body:formData
 
                         })
 
@@ -658,30 +1179,49 @@ function thumbDownloadFunc(){
                         
                             if (data.success) {
                                 console.log(data,'no error');
-                                ///change image SRC
-                                const imgId='#thu'+message_id;
-                            document.querySelector(imgId).src="data:image/png;base64,"+data['src']['base64'];
-                            tr.remove();
+                                
+                                const audioElementId="#CastVN"+messageId;
+                                document.querySelector(audioElementId).dataset.audio = data.src;
+
+                                document.querySelector(downlBtn).remove();
+                               
                             }else{
                                 document.querySelector(".topErr").classList.remove('hidden');
                                 document.querySelector(".pageError").innerHTML=data['message']
                                 setTimeout(() => {
                                      document.querySelector(".topErr").classList.add('hidden');
                                 document.querySelector(".pageError").innerHTML=''
-                                }, 2500);
+                                }, 4500); 
+
+                                 const i=document.createElement('i');
+                                 i.className="fa-solid fa-download text-white text-xl";
+                                const downlBtn=".VoiceDLBtn"+messageId;
+                                document.querySelector(downlBtn).replaceChildren(i)
+
                                 console.log(data,'error')
-                                const i=document.createElement('i');
-                                i.className="fa-solid fa-download text-white text-xl";
-                                tr.replaceChildren(i);
+                               
                             }
-               } catch (error) {
-                console.log(error)
-               }
-            })
-    })
+        } catch (error) {
+             document.querySelector(".topErr").classList.remove('hidden');
+                                document.querySelector(".pageError").innerHTML=data['message']
+                                setTimeout(() => {
+                                     document.querySelector(".topErr").classList.add('hidden');
+                                document.querySelector(".pageError").innerHTML=''
+                                }, 4500); 
+                                 const i=document.createElement('i');
+                                 i.className="fa-solid fa-download text-white text-xl";
+                                const downlBtn=".VoiceDLBtn"+messageId;
+                                document.querySelector(downlBtn).replaceChildren(i)
+             
+        }
 }
 
-function getVoiceNote() {
+
+
+
+
+
+/* function getVoiceNote() {
 
     let buttons=document.querySelectorAll(".VoiceNote")
     buttons.forEach((btn)=>{
@@ -738,4 +1278,4 @@ function getVoiceNote() {
     })
 
  
-}
+} */
